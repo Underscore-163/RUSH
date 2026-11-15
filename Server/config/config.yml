@@ -5,6 +5,10 @@ authentication:
   # Do not change the value of base_token after setup
   # All clients will need to be re-enrolled
   base_token: "55230bfc3bfe799b09df290572974d87"
+  admin_tokens:
+    token_1: "5a27f3b7c1e66a85c125803c814c64fe"
+    token_2: "30b7b3d41531de911d6936c79c5e92a8"
+    token_3: "65dd95e1f7498ceca437545910b8a148"
 api:
   address: "127.0.0.1"
   port: 8000

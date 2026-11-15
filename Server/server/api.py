@@ -13,7 +13,7 @@ import uvicorn
 from fastapi import FastAPI, UploadFile, Response, Header
 from fastapi.responses import FileResponse
 import database
-from body import AuthorisationHeaders, BaseTokenHeader
+from body import AuthorisationHeaders, BaseTokenHeader, AdminAuthorisationHeaders
 app = FastAPI()
 
 
@@ -98,6 +98,41 @@ async def receive_assignment(files:UploadFile,auth_headers:Annotated[Authorisati
     else:
         return Response(status_code=500)
 
+@app.post("/admin/add_user")
+async def add_user(username,password,friendly_name,auth_headers:Annotated[AdminAuthorisationHeaders,Header()]):
+    if (auth_headers.token_1==config["authentication"]["admin_tokens"]["token_1"]
+            and
+            auth_headers.token_2==config["authentication"]["admin_tokens"]["token_2"]
+            and
+            auth_headers.token_3==config["authentication"]["admin_tokens"]["token_3"]):
+        user_id=await database.create_user(username=username,password=password,friendly_name=friendly_name,user_type="Student")
+        return Response(status_code=200,content=user_id)
+    else:
+        return Response(status_code=403)
+
+@app.post("/admin/add_group")
+async def add_group(group_name,group_admin,auth_headers:Annotated[AdminAuthorisationHeaders,Header()]):
+    if (auth_headers.token_1==config["authentication"]["admin_tokens"]["token_1"]
+            and
+            auth_headers.token_2==config["authentication"]["admin_tokens"]["token_2"]
+            and
+            auth_headers.token_3==config["authentication"]["admin_tokens"]["token_3"]):
+        group_id=await database.create_group(group_name,group_admin)
+        return Response(status_code=200,content=group_id)
+    else:
+        return Response(status_code=403)
+
+@app.post("/admin/add_user_to_group")
+async def add_group(group_id,user_id,auth_headers:Annotated[AdminAuthorisationHeaders,Header()]):
+    if (auth_headers.token_1==config["authentication"]["admin_tokens"]["token_1"]
+            and
+            auth_headers.token_2==config["authentication"]["admin_tokens"]["token_2"]
+            and
+            auth_headers.token_3==config["authentication"]["admin_tokens"]["token_3"]):
+        group_id=await database.add_user_to_group(user_id,group_id)
+        return Response(status_code=200,content=group_id)
+    else:
+        return Response(status_code=403)
 
 def start_server():
     log.info("Starting uvicorn")

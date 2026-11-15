@@ -6,7 +6,6 @@ import sqlite3
 import os
 import asyncio
 import uuid
-import tempfile
 import zipremove as zipfile
 import secrets
 import time
@@ -193,14 +192,14 @@ async def generate_unique_id(id_type):
     return id
 
 
-async def create_user(username: str, user_type):
+async def create_user(username: str, password,friendly_name,user_type):
     log.info("Creating new user")
     user_id = await generate_unique_id(user_type)
     user_info = {
         "UserID": user_id,
         "Username": username,
-        "HashedPassword": username,
-        "FriendlyName": None,
+        "HashedPassword": password,
+        "FriendlyName": friendly_name,
         "ClientID": None,
     }
     if not await check_exists("Users", "Username", username):
@@ -213,17 +212,24 @@ async def create_user(username: str, user_type):
                      '{user_info["FriendlyName"]}',
                      '{user_info["ClientID"]}'"""
                      )
-        return True
+        return user_info["UserID"]
     else:
         log.info(f"Username '{username}' already in use")
         return False
 
-
+async def create_group(group_name,group_admin):
+    log.info("Creating new group")
+    group_id = await generate_unique_id("Group")
+    await create("Groups",
+                 "GroupID,GroupName,GroupAdmin",
+                 f"\"{group_id}\",\"{group_name}\",\"{group_admin}\"")
+    return group_id
 
 
 async def check_db_exists():
     if not os.path.exists('data/database.db'):
         log.critical("Database not found. This could be due to data corruption.")
+        await asyncio.sleep(1)
         if input("would you like to create a new database? (this could remove the old one, if it exists)[y,n]") == "y":
             await create_db()
         else:
@@ -384,6 +390,8 @@ async def check_assigned(assignment_id,user_id):
     else:
         return False
 
+async def add_user_to_group(user_id,group_id):
+    await create("UsersInGroups","UserID,GroupID",f"\"{user_id}\",\"{group_id}\"")
 
 if __name__=="__main__":
     log,config=asyncio.run(utils.full_setup())

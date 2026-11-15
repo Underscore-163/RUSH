@@ -27,7 +27,7 @@ handlers:
     filename: data/logs/detail.log
 loggers:
   main:
-    level: DEBUG
+    level: INFO
     handlers: [console_err, main_file, detailed_file]
     propagate: no
 root:

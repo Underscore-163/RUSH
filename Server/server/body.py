@@ -9,4 +9,9 @@ class AuthorisationHeaders(pydantic.BaseModel):
 class BaseTokenHeader(pydantic.BaseModel):
     base_token:str
 
+class AdminAuthorisationHeaders(pydantic.BaseModel):
+    token_1:str
+    token_2:str
+    token_3:str
+
 
