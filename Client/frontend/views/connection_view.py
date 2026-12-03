@@ -2,11 +2,11 @@ import os
 import time
 import datetime
 import zipfile
-
 import customtkinter as ctk
 import json
 from Client.frontend.widgets.styles import Fonts, Colours, Icons
 import Client.backend.server as server
+from Client.backend.work_encoder import encode_work
 import requests
 
 class ConnectionView(ctk.CTkScrollableFrame):
@@ -86,6 +86,7 @@ class ConnectionView(ctk.CTkScrollableFrame):
                                                   ),
                                                   font=self.fonts.get_font("Medium", ),
                                                   anchor="w",
+                                                  command=self.get_reviews
                                                   )
         self.upload_assignments_button=ctk.CTkButton(master=self.actions_frame,
                                                      text="Upload Assignments",
@@ -106,6 +107,7 @@ class ConnectionView(ctk.CTkScrollableFrame):
                                               ),
                                               font=self.fonts.get_font("Medium",),
                                               anchor="w",
+                                              command=self.upload_work
                                               )
 
         ctk.CTkLabel(self.actions_frame, text="Download", font=self.fonts.get_font("Medium", bold=True)
@@ -264,3 +266,82 @@ class ConnectionView(ctk.CTkScrollableFrame):
         except requests.exceptions.RequestException as e:
             self.status_label.configure(text="Failed to connect", text_color=self.colours.red)
 
+    def upload_work(self):
+        self.status_label.configure(text="Gathering Files...", text_color=self.colours.yellow)
+        if not os.listdir("data/app_data/dynamic/sync_cache/work"):
+            self.status_label.configure(text="No files to send", text_color=self.colours.green)
+        for filename in os.listdir("data/app_data/dynamic/sync_cache/work"):
+            print(filename)
+            self.status_label.configure(text=f"Sending {filename}...", text_color=self.colours.yellow)
+            self.status_label.configure(text="Connecting...", text_color=self.colours.yellow)
+            try:
+                status_code = server.send_work(filename)
+                if status_code == 200:
+                    self.status_label.configure(text="OK", text_color=self.colours.green)
+                    os.remove(f"data/app_data/dynamic/sync_cache/work/{filename}")
+                elif status_code == 401:
+                    self.status_label.configure(text="Failed Authentication", text_color=self.colours.yellow)
+                elif status_code == 403:
+                    self.status_label.configure(text="Unauthorised Client", text_color=self.colours.red)
+                elif status_code == 500:
+                    self.status_label.configure(text="Server Error", text_color=self.colours.red)
+                else:
+                    self.status_label.configure(text=f"Error {status_code}", text_color=self.colours.red)
+
+            except requests.exceptions.RequestException as e:
+                self.status_label.configure(text="Failed to connect", text_color=self.colours.red)
+
+    def get_reviews(self):
+        self.status_label.configure(text="Getting Review list...", text_color=self.colours.yellow)
+        try:
+            list_response=server.get_review_list()
+
+            if list_response.status_code == 200:
+                assignment_ids = json.loads(list_response.content)
+                self.status_label.configure(text="List Obtained", text_color=self.colours.green)
+                self.after(1000,lambda: self.status_label.configure(text="Removing Duplicate IDs...",
+                                                                    text_color=self.colours.yellow),)
+                print(assignment_ids)
+                for review_path in os.listdir("data/user_data/reviews"):
+                    if review_path in assignment_ids:
+                        assignment_ids.pop(review_path)
+                print(assignment_ids)
+
+                self.after(1000, lambda: self.status_label.configure(text="Requesting Files...",
+                                                                     text_color=self.colours.yellow), )
+
+                for assignment_id in assignment_ids:
+                    status_code=server.get_review(assignment_id)
+
+                    if status_code == 200 or status_code==204:
+                        self.status_label.configure(text="OK", text_color=self.colours.green)
+                        self.after(1000, lambda: self.status_label.configure(text="Requesting Files...",
+                                                                             text_color=self.colours.yellow), )
+                    elif status_code == 401:
+                        self.status_label.configure(text="Failed Authentication", text_color=self.colours.yellow)
+                        break
+                    elif status_code == 403:
+                        self.status_label.configure(text="Unauthorised Client", text_color=self.colours.red)
+                        break
+                    elif status_code == 500:
+                        self.status_label.configure(text="Server Error", text_color=self.colours.red)
+                        break
+                    else:
+                        self.status_label.configure(text=f"Error {status_code}", text_color=self.colours.red)
+                        break
+
+                self.after(1000, lambda: self.status_label.configure(text="Done",
+                                                                     text_color=self.colours.green), )
+
+            elif list_response.status_code == 401:
+                self.status_label.configure(text="Failed Authentication", text_color=self.colours.yellow)
+
+            elif list_response.status_code == 403:
+                self.status_label.configure(text="Unauthorised Client", text_color=self.colours.red)
+            elif list_response.status_code == 500:
+                self.status_label.configure(text="Server Error", text_color=self.colours.red)
+            else:
+                self.status_label.configure(text=f"Error {list_response.status_code}", text_color=self.colours.red)
+
+        except requests.exceptions.RequestException as e:
+            self.status_label.configure(text="Failed to connect", text_color=self.colours.red)

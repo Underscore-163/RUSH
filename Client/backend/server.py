@@ -95,3 +95,45 @@ def send_assignment(file_name):
                             files=files,
                             verify=f"data/app_data/dynamic/connection/{connection_info["certificate"]}")
     return response.status_code
+
+def send_work(file_name):
+    connection_info = get_connection_info()
+    headers = {"token": connection_info["token"]["Token"],
+               "user_id": connection_info["token"]["UserID"],
+               "client_id": connection_info["token"]["ClientID"], }
+    files = {"files": open(f"data/app_data/dynamic/sync_cache/work/{file_name}", "rb")}
+    params = {"files": files}
+    response = requests.post(f"https://{connection_info["address"]}/work",
+                             params=params,
+                             headers=headers,
+                             files=files,
+                             verify=f"data/app_data/dynamic/connection/{connection_info["certificate"]}")
+    return response.status_code
+
+def get_review_list():
+    connection_info = get_connection_info()
+    headers = {"token": connection_info["token"]["Token"],
+               "user_id": connection_info["token"]["UserID"],
+               "client_id": connection_info["token"]["ClientID"], }
+
+    response = requests.get(f"https://{connection_info["address"]}/review/list",
+                            headers=headers,
+                            verify=f"data/app_data/dynamic/connection/{connection_info["certificate"]}")
+    return response
+
+
+def get_review(assignment_id):
+    connection_info = get_connection_info()
+    headers = {"token": connection_info["token"]["Token"],
+               "user_id": connection_info["token"]["UserID"],
+               "client_id": connection_info["token"]["ClientID"], }
+    params = {"assignment_id": assignment_id}
+    response = requests.get(f"https://{connection_info["address"]}/review",
+                            params=params,
+                            headers=headers,
+                            verify=f"data/app_data/dynamic/connection/{connection_info["certificate"]}")
+    print(response.status_code)
+    if response.status_code == 200:
+            with open(f"data/user_data/reviews/{assignment_id[0]}.rev", "wb") as file:
+                file.write(response.content)
+    return response.status_code

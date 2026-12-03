@@ -1,7 +1,9 @@
 import asyncio
 import json
 import os
+import tempfile
 from typing import Annotated
+import zipremove as zipfile
 
 import utils
 if __name__=="__main__":
@@ -72,7 +74,7 @@ async def send_assignment(assignment_id,auth_headers:Annotated[AuthorisationHead
                                            user_id=auth_headers.user_id,
                                            client_id=auth_headers.client_id)
     if authorised == 0:
-        if database.check_assigned(assignment_id,auth_headers.user_id):
+        if await database.check_assigned(assignment_id,auth_headers.user_id):
             return f"data/files/assignments/{assignment_id}.rushzip"
         else:
             return Response(status_code=403)
@@ -91,6 +93,67 @@ async def receive_assignment(files:UploadFile,auth_headers:Annotated[Authorisati
     if authorised == 0:
         await database.add_assignment(assignment=files.file,creator_id=auth_headers.user_id,)
         return Response(status_code=200)
+    elif authorised == 1:
+        return Response(status_code=401)
+    elif authorised == 2:
+        return Response(status_code=403)
+    else:
+        return Response(status_code=500)
+
+@app.post("/work")
+async def receive_work(files:UploadFile,auth_headers:Annotated[AuthorisationHeaders,Header()]):
+    authorised = await database.check_auth(token=auth_headers.token,
+                                           user_id=auth_headers.user_id,
+                                           client_id=auth_headers.client_id)
+    if authorised == 0:
+        with tempfile.NamedTemporaryFile(delete=False) as temp:
+            temp.write(files.file.read())
+
+        with zipfile.ZipFile(temp.name, "r") as work_file:
+            manifest = json.loads(work_file.open("manifest.json").read())
+
+        with zipfile.ZipFile(f"data/files/work/{manifest["assignment_id"]}.rev","a") as review_file:
+            review_file.write(filename=temp.name,arcname=f"{manifest['student_id']}.work")
+
+        os.remove(temp.name)
+        return Response(status_code=200)
+
+    elif authorised == 1:
+        return Response(status_code=401)
+    elif authorised == 2:
+        return Response(status_code=403)
+    else:
+        return Response(status_code=500)
+
+@app.get("/review/list")
+async def send_review_list(auth_headers:Annotated[AuthorisationHeaders,Header()]):
+    authorised = await database.check_auth(token=auth_headers.token,
+                                           user_id=auth_headers.user_id,
+                                           client_id=auth_headers.client_id)
+    if authorised == 0:
+        assignment_ids= await database.list_assignments(auth_headers.user_id)
+        return Response(status_code=200, content=json.dumps(assignment_ids))
+    elif authorised == 1:
+        return Response(status_code=401)
+    elif authorised == 2:
+        return Response(status_code=403)
+    else:
+        return Response(status_code=500)
+
+@app.get("/review",response_class=FileResponse)
+async def send_review(assignment_id,auth_headers:Annotated[AuthorisationHeaders,Header()]):
+    authorised = await database.check_auth(token=auth_headers.token,
+                                           user_id=auth_headers.user_id,
+                                           client_id=auth_headers.client_id)
+    print(authorised)
+    if authorised == 0:
+        if await database.check_creator(assignment_id,auth_headers.user_id):
+            if os.path.exists(f"data/files/work/{assignment_id}.rev"):
+                return f"data/files/work/{assignment_id}.rev"
+            else:
+                return Response(status_code=204)
+        else:
+            return Response(status_code=403)
     elif authorised == 1:
         return Response(status_code=401)
     elif authorised == 2:

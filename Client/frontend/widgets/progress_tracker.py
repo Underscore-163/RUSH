@@ -278,6 +278,7 @@ class ProgressTracker(ctk.CTkFrame):
                                                             self.colours.blue_grey),
                                             size=(15, 15)), )
         self.master.update_file()
+        self.master.hand_in()
 
 
     def get_step(self):

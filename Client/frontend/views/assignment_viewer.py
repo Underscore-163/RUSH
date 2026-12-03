@@ -6,6 +6,7 @@ from Client.frontend.widgets.progress_tracker import ProgressTracker
 from Client.frontend.widgets.file_widget import FileWidget
 from Client.backend.assignment_encoder import update_manifest, add_student_work
 from Client.backend.assignment_decoder import decode_assignment, get_manifest
+from Client.backend.work_encoder import encode_work
 import Client.backend.utils as utils
 
 
@@ -100,6 +101,8 @@ class AssignmentViewer(ScrollableContentFrame):
         with zipfile.ZipFile(self.assignment_path,mode="a") as assignment_file:
             assignment_file.remove(f"student_work/{path}")
 
+    def hand_in(self):
+        encode_work(self.assignment_path)
 
     def pack(self,**kwargs):
         ScrollableContentFrame.pack(self,expand=True,fill="both",**kwargs)

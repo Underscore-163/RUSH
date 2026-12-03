@@ -385,9 +385,24 @@ async def check_assigned(assignment_id,user_id):
             query += "OR"
     await cursor.execute(query)
     assignment_ids=await cursor.fetchall()
-    if assignment_id in assignment_ids:
+    if (assignment_id,) in assignment_ids:
         return True
     else:
+        return False
+
+async def list_reviews(user_id):
+    assignment_ids= await get("Assignments",f"CreatorID=\"{user_id}\"","AssignmentID")
+    return assignment_ids
+
+async def check_creator(assignment_id,user_id):
+    assignment_ids= await get("Assignments",f"CreatorID=\"{user_id}\"","AssignmentID")
+    print(assignment_ids)
+    print(assignment_id)
+    if (assignment_id,) in assignment_ids:
+        print(True)
+        return True
+    else:
+        print(False)
         return False
 
 async def add_user_to_group(user_id,group_id):
