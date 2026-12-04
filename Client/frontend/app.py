@@ -9,6 +9,7 @@ from Client.frontend.widgets.sidebar import Sidebar
 from Client.frontend.widgets.splashscreen import Splashscreen
 from Client.frontend.views.assignment_editor import AssignmentEditor
 from Client.frontend.widgets.assignment_picker import AssignmentPicker
+from Client.frontend.widgets.review_picker import ReviewPicker
 import Client.backend.logger as logger
 
 log=logger.get_main_logger()
@@ -59,16 +60,20 @@ class App(ctk.CTk):
             self.geometry(f"{win_data["size"]["width"]}x{win_data["size"]["height"]}+{win_data["position"]["x"]}+{win_data["position"]["y"]}")
             if win_data["maximised"]:
                 self.state("zoomed")
-        splashscreen.set_progress(60)
+        splashscreen.set_progress(55)
 
         self.bind("<Configure>",self.configure_event_handler)
 
         self.assignment_picker=AssignmentPicker(self.sidebar.get_frame("View"),height=50)
         self.assignment_picker.pack(fill="x",padx=10,pady=5)
-        splashscreen.set_progress(70)
+        splashscreen.set_progress(60)
 
         self.assignment_editor=AssignmentEditor(self.sidebar.get_frame("Edit"))
         self.assignment_editor.pack(fill="both", expand=True, padx=5, pady=5)
+        splashscreen.set_progress(70)
+
+        self.review_picker=ReviewPicker(self.sidebar.get_frame("Review"),height=50)
+        self.review_picker.pack(fill="x", padx=10, pady=5)
         splashscreen.set_progress(80)
 
         self.connection_view=ConnectionView(self.sidebar.get_frame("Server"))
