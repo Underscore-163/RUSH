@@ -103,6 +103,8 @@ class ProgressTracker(ctk.CTkFrame):
         self.set_date = datetime.date.fromordinal(set_date)
         self.due_date = datetime.date.fromordinal(due_date)
         self.days_remaining= (self.due_date-datetime.date.today()).days
+        if self.days_remaining <= 0 and self.step>=5:
+            self.step=6
 
 
         ctk.CTkFrame.__init__(self,master=self.master,)
@@ -201,7 +203,16 @@ class ProgressTracker(ctk.CTkFrame):
 
         self.progress_bar.set_progress(self.step)
 
-    def mark_in_progress(self):
+        if self.step > 3:
+            self.mark_in_progress(init=True)
+        if self.step > 4:
+            self.mark_done(init=True)
+        if self.step > 5:
+            self.hand_in(init=True)
+        if self.step > 6:
+            self.mark_done()
+
+    def mark_in_progress(self,init=False):
         self.step=3
         self.progress_bar.set_progress(self.step)
 
@@ -230,11 +241,11 @@ class ProgressTracker(ctk.CTkFrame):
                                                            self.colours.white),
                                            size=(15, 15)),
                                        text_color=self.colours.white,)
+        if not init:
+            self.master.update_file()
 
-        self.master.update_file()
 
-
-    def mark_done(self):
+    def mark_done(self,init=False):
         self.step = 4
         self.progress_bar.set_progress(self.step)
 
@@ -262,9 +273,10 @@ class ProgressTracker(ctk.CTkFrame):
                                                             self.colours.white),
                                             size=(15, 15)),
                                         text_color=self.colours.white, )
-        self.master.update_file()
+        if not init:
+            self.master.update_file()
 
-    def hand_in(self):
+    def hand_in(self,init=False):
         self.step = 5
         self.progress_bar.set_progress(self.step)
 
@@ -277,9 +289,16 @@ class ProgressTracker(ctk.CTkFrame):
                                             self.icons.icon("data/app_data/static/assets/hand_in.png",
                                                             self.colours.blue_grey),
                                             size=(15, 15)), )
-        self.master.update_file()
-        self.master.hand_in()
+        if not init:
+            self.master.update_file()
+            self.master.hand_in()
 
+    def mark_due(self):
+        self.step = 6
+        self.progress_bar.set_progress(self.step)
+
+        self.step_frames["handed_in"].configure(border_color=self.colours.dark_grey)
+        self.step_frames["due"].configure(border_color=self.colours.secondary)
 
     def get_step(self):
         return self.step
