@@ -2,7 +2,6 @@ import os
 import tempfile
 import json
 import zipremove as zipfile
-from Client.backend.assignment_decoder import get_manifest
 
 def decode_review(review_path):
     review=[]
