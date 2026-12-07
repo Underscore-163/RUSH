@@ -29,12 +29,13 @@ async def reauth(username, password, client_id, base_token_header:Annotated[Base
     auth_info=await database.create_auth(username=username,
                                          password=password,
                                          client_id=client_id)
-    print(auth_info)
     if auth_info==1:
         return Response(status_code=401)
     elif auth_info==2:
         return Response(status_code=403)
     else:
+        auth_info["Permissions"]=await database.get_user_permissions(auth_info["UserID"])
+        print(auth_info)
         return auth_info
 
 @app.get("/test")

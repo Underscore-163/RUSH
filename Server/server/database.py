@@ -401,6 +401,12 @@ async def check_creator(assignment_id,user_id):
     else:
         return False
 
+async def get_user_permissions(user_id):
+    permissions= list(await get("Groups",f"GroupAdmin = \"{user_id}\"","GroupID"))
+    permissions.append(user_id)
+    return permissions
+
+
 async def add_user_to_group(user_id,group_id):
     await create("UsersInGroups","UserID,GroupID",f"\"{user_id}\",\"{group_id}\"")
 
