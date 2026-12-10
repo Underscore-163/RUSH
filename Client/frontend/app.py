@@ -3,6 +3,7 @@ import customtkinter as ctk
 import json
 import pywinstyles
 from Client.frontend.views.connection_view import ConnectionView
+from Client.frontend.views.settings_view import SettingsView
 from Client.frontend.widgets.error_popup import ErrorPopup
 from Client.frontend.widgets.styles import Fonts, Colours
 from Client.frontend.widgets.sidebar import Sidebar
@@ -80,8 +81,9 @@ class App(ctk.CTk):
         self.connection_view.pack(fill="both", expand=True, padx=5, pady=5)
         splashscreen.set_progress(90)
 
-        self.launch_admin_util_button=ctk.CTkButton(self.sidebar.get_frame("Settings"),text="Launch Admin Util",command=self.open_admin_util)
-        self.launch_admin_util_button.pack(fill="x",padx=10,pady=5)
+        self.settings_view=SettingsView(self.sidebar.get_frame("Settings"))
+        self.settings_view.pack(fill="both", expand=True,)
+
         splashscreen.set_progress(100)
 
         self.deiconify()  # Show the window. Everything essential should be init'd before this.
@@ -114,9 +116,7 @@ class App(ctk.CTk):
         if self.winfo_width()<((self.winfo_screenwidth()//15)*14) and not self.sidebar.collapsed:
             self.sidebar.collapse()
 
-    def open_admin_util(self):
-        from Client.backend.admin_util import AdminUtil
-        AdminUtil()
+
 
 def run():
     app = App()

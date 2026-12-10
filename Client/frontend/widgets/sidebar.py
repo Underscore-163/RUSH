@@ -32,7 +32,10 @@ class Sidebar(ctk.CTkFrame):
             self.view.deselect()
         self.view=self.views[name]
         self.view.select()
-        self.master.title(f"RUSH - {self.view.name}")
+        try:
+            self.master.title(f"RUSH - {self.view.name}")
+        except:
+            pass
 
     def get_view(self):
         return self.view.name
